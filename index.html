@@ -51,6 +51,11 @@
       box-shadow: 0 24px 70px #0008, 0 0 38px #ffd86d2b;
     }
 
+    .calculator.is-69 {
+      border-color: #ff84bd80;
+      box-shadow: 0 24px 70px #0008, 0 0 38px #ff61ae38;
+    }
+
     @keyframes calculator-enter {
       from {
         opacity: 0;
@@ -106,6 +111,12 @@
     .calculator.is-67 .current {
       color: #ffd86d;
       text-shadow: 0 0 24px #ffd86d66;
+    }
+
+    .calculator.is-69 .current,
+    .calculator.is-69 .easter-egg {
+      color: #ff9ac9;
+      text-shadow: 0 0 20px #ff61ae88;
     }
 
     .calculator.is-52 {
@@ -544,6 +555,7 @@
     let shouldStartNewValue = false;
     let easterEgg67WasActive = false;
     let easterEgg52WasActive = false;
+    let easterEgg69WasActive = false;
 
     function render() {
       const nextValue = currentValue;
@@ -561,16 +573,55 @@
       });
       const is67 = currentValue === "67";
       const is52 = currentValue === "52";
+      const is69 = currentValue === "69";
       calculator.classList.toggle("is-67", is67);
       calculator.classList.toggle("is-52", is52);
+      calculator.classList.toggle("is-69", is69);
       document.body.classList.toggle("petersburg-night", is52);
-      easterEggDisplay.hidden = !is67 && !is52;
-      easterEggDisplay.textContent = is52 ? "ПИТЕРСКИЙ ВАЙБ! 🌧️" : "SIX SEVEN! 🙌";
+      easterEggDisplay.hidden = !is67 && !is52 && !is69;
+      easterEggDisplay.textContent = is52
+        ? "ПИТЕРСКИЙ ВАЙБ! 🌧️"
+        : is69
+          ? "NICE… 😏"
+          : "SIX SEVEN! 🙌";
       petersburgScene.hidden = !is52;
       if (is67 && !easterEgg67WasActive) celebrate67();
       if (is52 && !easterEgg52WasActive) celebrate52();
+      if (is69 && !easterEgg69WasActive) celebrate69();
       easterEgg67WasActive = is67;
       easterEgg52WasActive = is52;
+      easterEgg69WasActive = is69;
+    }
+
+    function celebrate69() {
+      const audioContext = new window.AudioContext();
+      const filter = audioContext.createBiquadFilter();
+      const masterVolume = audioContext.createGain();
+      filter.type = "lowpass";
+      filter.frequency.value = 850;
+      filter.Q.value = 1.4;
+      masterVolume.gain.value = 0.45;
+      filter.connect(masterVolume);
+      masterVolume.connect(audioContext.destination);
+
+      for (let index = 0; index < 3; index += 1) {
+        const oscillator = audioContext.createOscillator();
+        const voiceVolume = audioContext.createGain();
+        const startAt = audioContext.currentTime + index * 0.42;
+        oscillator.type = "sawtooth";
+        oscillator.frequency.setValueAtTime(190 - index * 12, startAt);
+        oscillator.frequency.exponentialRampToValueAtTime(125, startAt + 0.22);
+        oscillator.frequency.exponentialRampToValueAtTime(175, startAt + 0.4);
+        voiceVolume.gain.setValueAtTime(0.0001, startAt);
+        voiceVolume.gain.exponentialRampToValueAtTime(0.65, startAt + 0.04);
+        voiceVolume.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.4);
+        oscillator.connect(voiceVolume);
+        voiceVolume.connect(filter);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + 0.41);
+      }
+
+      window.setTimeout(() => audioContext.close(), 1800);
     }
 
     function celebrate52() {
