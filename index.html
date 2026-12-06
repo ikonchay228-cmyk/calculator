@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", sans-serif;
+      background: #10131d;
+      color: #f5f6fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #272a49 0, transparent 55%),
+        #10131d;
+    }
+
+    body.petersburg-night {
+      background:
+        radial-gradient(ellipse at 50% 0%, #174459 0, transparent 58%),
+        #10131d;
+      transition: background 500ms ease;
+    }
+
+    .calculator {
+      position: relative;
+      isolation: isolate;
+      width: min(100%, 360px);
+      padding: 22px;
+      border: 1px solid #ffffff14;
+      border-radius: 28px;
+      background: #1a1d2b;
+      box-shadow: 0 24px 70px #0008;
+      animation: calculator-enter 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .calculator.is-67 {
+      border-color: #ffd86d66;
+      box-shadow: 0 24px 70px #0008, 0 0 38px #ffd86d2b;
+    }
+
+    @keyframes calculator-enter {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    h1 {
+      margin: 2px 0 18px;
+      color: #a7abc0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .display {
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 14px 6px 20px;
+      text-align: right;
+    }
+
+    .previous {
+      min-height: 24px;
+      color: #9297ad;
+      font-size: 1rem;
+    }
+
+    .current {
+      width: 100%;
+      overflow: hidden;
+      font-size: clamp(2.4rem, 12vw, 3.5rem);
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .current.number-change {
+      animation: number-change 180ms ease-out;
+    }
+
+    .calculator.is-67 .current {
+      color: #ffd86d;
+      text-shadow: 0 0 24px #ffd86d66;
+    }
+
+    .calculator.is-52 {
+      border-color: #80d8e866;
+      background: linear-gradient(145deg, #1d2b3a, #17212d 65%);
+      box-shadow: 0 24px 70px #0008, 0 0 38px #52cde52b;
+    }
+
+    .calculator.is-52 .current {
+      color: #a7efff;
+      text-shadow: 0 0 24px #69d7f766;
+    }
+
+    .easter-egg {
+      margin-top: 5px;
+      color: #ffd86d;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-align: right;
+      text-shadow: 0 0 14px #ffd86d88;
+    }
+
+    .calculator.is-52 .easter-egg {
+      color: #a7efff;
+      text-shadow: 0 0 14px #69d7f788;
+    }
+
+    .easter-egg:not([hidden]) {
+      animation: egg-message 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .easter-egg[hidden] {
+      display: none;
+    }
+
+    @keyframes egg-message {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.85);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .confetti-layer {
+      position: absolute;
+      z-index: 3;
+      overflow: hidden;
+      border-radius: inherit;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .confetti {
+      position: absolute;
+      top: 28%;
+      left: 50%;
+      width: 8px;
+      height: 12px;
+      border-radius: 2px;
+      animation: confetti-fall 950ms cubic-bezier(0.15, 0.65, 0.3, 1) forwards;
+    }
+
+    .petersburg-scene {
+      display: grid;
+      grid-template-columns: 66px minmax(0, 1fr);
+      align-items: center;
+      gap: 0 10px;
+      margin-top: 8px;
+      width: 100%;
+      color: #9deafa;
+      text-align: left;
+      text-shadow: 0 0 12px #69d7f766;
+    }
+
+    .petersburg-scene[hidden] {
+      display: none;
+    }
+
+    .petersburg-scene:not([hidden]) {
+      animation: egg-message 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .petersburg-scene svg {
+      width: 66px;
+      height: 28px;
+      flex: 0 0 auto;
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      overflow: visible;
+      fill: none;
+      stroke: #9deafa;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+      filter: drop-shadow(0 0 5px #69d7f766);
+      animation: bridge-lift 1.4s ease-in-out infinite alternate;
+    }
+
+    .petersburg-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .petersburg-city {
+      color: #9deafa;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+    }
+
+    .petersburg-line {
+      margin: 0;
+      color: #e2f8ff;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      letter-spacing: normal;
+      text-shadow: none;
+    }
+
+    .track-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 10px;
+      border: 1px solid #80d8e855;
+      border-radius: 999px;
+      background: #ffffff0a;
+      color: #a7efff;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: normal;
+      text-decoration: none;
+      text-shadow: none;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .track-link:hover {
+      border-color: #9deafa;
+      background: #69d7f722;
+    }
+
+    .track-link:focus-visible {
+      outline: 2px solid #a7efff;
+      outline-offset: 3px;
+    }
+
+    @keyframes bridge-lift {
+      from {
+        transform: translateY(2px);
+      }
+
+      to {
+        transform: translateY(-2px);
+      }
+    }
+
+    .petersburg-layer {
+      position: absolute;
+      z-index: 2;
+      overflow: hidden;
+      border-radius: inherit;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .rain-drop {
+      position: absolute;
+      top: -18px;
+      left: var(--left);
+      width: 2px;
+      height: 16px;
+      border-radius: 2px;
+      background: linear-gradient(transparent, #9deafa);
+      opacity: 0;
+      animation: rain-fall var(--duration) linear var(--delay) 2;
+    }
+
+    @keyframes rain-fall {
+      12% {
+        opacity: 0.8;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(700px) translateX(-24px);
+      }
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(0) scale(0.5);
+      }
+
+      15% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(var(--drift), 240px) rotate(var(--spin)) scale(0.8);
+      }
+    }
+
+    @keyframes number-change {
+      from {
+        opacity: 0.55;
+        transform: translateY(5px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      min-height: 64px;
+      border: 0;
+      border-radius: 18px;
+      background: #292d3e;
+      color: #f5f6fb;
+      cursor: pointer;
+      font: inherit;
+      font-size: 1.35rem;
+      transition:
+        background 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: inset 0 1px 0 #ffffff0a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover {
+      background: #363b50;
+      box-shadow: 0 8px 18px #0003, inset 0 1px 0 #ffffff12;
+      transform: translateY(-3px);
+    }
+
+    button:active {
+      transform: translateY(0) scale(0.94);
+    }
+
+    button::after {
+      position: absolute;
+      z-index: -1;
+      border: 1px solid #ffffff66;
+      border-radius: inherit;
+      content: "";
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    button.button-pulse::after {
+      animation: button-pulse 380ms ease-out;
+    }
+
+    @keyframes button-pulse {
+      0% {
+        opacity: 0;
+        transform: scale(0.78);
+      }
+
+      35% {
+        opacity: 0.6;
+      }
+
+      100% {
+        opacity: 0;
+        transform: scale(1.08);
+      }
+    }
+
+    button:focus-visible {
+      outline: 2px solid #a99bff;
+      outline-offset: 2px;
+    }
+
+    .utility {
+      background: #383b50;
+      color: #c5c8d8;
+    }
+
+    .operator {
+      background: #30334a;
+      color: #b7aaff;
+      font-size: 1.6rem;
+    }
+
+    .operator.is-selected {
+      background: #51477c;
+      box-shadow: inset 0 0 0 1px #b7aaff55, 0 0 18px #8873f533;
+    }
+
+    .equals {
+      background: #8873f5;
+      color: white;
+    }
+
+    .equals:hover {
+      background: #9a88ff;
+    }
+
+    .utility svg {
+      display: block;
+      width: 25px;
+      height: 25px;
+      margin: auto;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+
+    .hint {
+      margin: 16px 0 0;
+      color: #777d95;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .calculator {
+        padding: 16px;
+      }
+
+      button {
+        min-height: 58px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator" aria-label="Калькулятор">
+    <h1>Калькулятор</h1>
+    <section class="display" aria-live="polite" aria-atomic="true">
+      <div class="previous" id="previous"></div>
+      <div class="current" id="current">0</div>
+      <div class="easter-egg" id="easter-egg" aria-live="polite" hidden>SIX SEVEN! 🙌</div>
+      <div class="petersburg-scene" id="petersburg-scene" hidden>
+        <svg viewBox="0 0 72 32" aria-hidden="true">
+          <path d="M4 27h64M12 27V9m48 18V9M12 15h13m22 0h13M25 15V8h22v7M25 27c0-9 5-14 11-14s11 5 11 14"></path>
+          <path d="M8 6h5M55 5h6M34 4v2"></path>
+        </svg>
+        <div class="petersburg-copy">
+          <span class="petersburg-city">НЕВА · САНКТ-ПЕТЕРБУРГ</span>
+          <p class="petersburg-line">Над Невой дождь рисует огни —<br>город всё равно не спит.</p>
+          <a
+            class="track-link"
+            href="https://music.youtube.com/search?q=ALBLAK%2052%2052%20%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Найти трек в YouTube Music ↗</a>
+        </div>
+      </div>
+    </section>
+    <section class="keys" aria-label="Кнопки калькулятора">
+      <button class="utility" data-action="clear" aria-label="Очистить">AC</button>
+      <button class="utility" data-action="delete" aria-label="Удалить последнюю цифру" title="Удалить последнюю цифру">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 5 3 12l6 7h12V5H9Z"></path>
+          <path d="m17 9-5 6m0-6 5 6"></path>
+        </svg>
+      </button>
+      <button class="utility" data-action="sign" aria-label="Сменить знак">±</button>
+      <button class="operator" data-operator="÷" aria-label="Разделить">÷</button>
+
+      <button data-digit="7">7</button>
+      <button data-digit="8">8</button>
+      <button data-digit="9">9</button>
+      <button class="operator" data-operator="×" aria-label="Умножить">×</button>
+
+      <button data-digit="4">4</button>
+      <button data-digit="5">5</button>
+      <button data-digit="6">6</button>
+      <button class="operator" data-operator="−" aria-label="Вычесть">−</button>
+
+      <button data-digit="1">1</button>
+      <button data-digit="2">2</button>
+      <button data-digit="3">3</button>
+      <button class="operator" data-operator="+" aria-label="Сложить">+</button>
+
+      <button class="zero" data-digit="0">0</button>
+      <button data-action="decimal" aria-label="Десятичная точка">.</button>
+      <button class="equals" data-action="equals" aria-label="Равно">=</button>
+    </section>
+    <p class="hint">Можно также вводить цифры с клавиатуры</p>
+    <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+    <div class="petersburg-layer" id="petersburg-layer" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    const calculator = document.querySelector(".calculator");
+    const currentDisplay = document.querySelector("#current");
+    const previousDisplay = document.querySelector("#previous");
+    const easterEggDisplay = document.querySelector("#easter-egg");
+    const confettiLayer = document.querySelector("#confetti-layer");
+    const petersburgScene = document.querySelector("#petersburg-scene");
+    const petersburgLayer = document.querySelector("#petersburg-layer");
+
+    let currentValue = "0";
+    let storedValue = null;
+    let pendingOperator = null;
+    let shouldStartNewValue = false;
+    let easterEgg67WasActive = false;
+    let easterEgg52WasActive = false;
+
+    function render() {
+      const nextValue = currentValue;
+      if (currentDisplay.textContent !== nextValue) {
+        currentDisplay.classList.remove("number-change");
+        currentDisplay.textContent = nextValue;
+        void currentDisplay.offsetWidth;
+        currentDisplay.classList.add("number-change");
+      }
+      previousDisplay.textContent = pendingOperator && storedValue !== null
+        ? `${storedValue} ${pendingOperator}`
+        : "";
+      document.querySelectorAll(".operator").forEach((button) => {
+        button.classList.toggle("is-selected", button.dataset.operator === pendingOperator);
+      });
+      const is67 = currentValue === "67";
+      const is52 = currentValue === "52";
+      calculator.classList.toggle("is-67", is67);
+      calculator.classList.toggle("is-52", is52);
+      document.body.classList.toggle("petersburg-night", is52);
+      easterEggDisplay.hidden = !is67 && !is52;
+      easterEggDisplay.textContent = is52 ? "ПИТЕРСКИЙ ВАЙБ! 🌧️" : "SIX SEVEN! 🙌";
+      petersburgScene.hidden = !is52;
+      if (is67 && !easterEgg67WasActive) celebrate67();
+      if (is52 && !easterEgg52WasActive) celebrate52();
+      easterEgg67WasActive = is67;
+      easterEgg52WasActive = is52;
+    }
+
+    function celebrate52() {
+      const audioContext = new window.AudioContext();
+      const notes = [392, 523.25, 659.25];
+      notes.forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const volume = audioContext.createGain();
+        const startAt = audioContext.currentTime + index * 0.14;
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        volume.gain.setValueAtTime(0.0001, startAt);
+        volume.gain.exponentialRampToValueAtTime(0.08, startAt + 0.025);
+        volume.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.2);
+        oscillator.connect(volume);
+        volume.connect(audioContext.destination);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + 0.21);
+      });
+      window.setTimeout(() => audioContext.close(), 900);
+
+      petersburgLayer.replaceChildren();
+      for (let index = 0; index < 32; index += 1) {
+        const drop = document.createElement("span");
+        drop.className = "rain-drop";
+        drop.style.setProperty("--left", `${Math.random() * 100}%`);
+        drop.style.setProperty("--duration", `${650 + Math.random() * 650}ms`);
+        drop.style.setProperty("--delay", `${Math.random() * 350}ms`);
+        petersburgLayer.append(drop);
+      }
+    }
+
+    function celebrate67() {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        calculator.animate([
+          { transform: "scale(1)" },
+          { transform: "scale(1.035) rotate(-1deg)", offset: 0.35 },
+          { transform: "scale(0.99) rotate(0.5deg)", offset: 0.7 },
+          { transform: "scale(1)" }
+        ], {
+          duration: 560,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+        });
+      }
+      confettiLayer.replaceChildren();
+
+      const colors = ["#ffd86d", "#a99bff", "#ff8fb3", "#8fe3c0", "#ffffff"];
+      for (let index = 0; index < 24; index += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.backgroundColor = colors[index % colors.length];
+        piece.style.left = `${8 + Math.random() * 84}%`;
+        piece.style.setProperty("--drift", `${Math.random() * 180 - 90}px`);
+        piece.style.setProperty("--spin", `${Math.random() * 720 - 360}deg`);
+        piece.style.animationDelay = `${Math.random() * 100}ms`;
+        piece.addEventListener("animationend", () => piece.remove(), { once: true });
+        confettiLayer.append(piece);
+      }
+    }
+
+    function pulseButton(button) {
+      button.classList.remove("button-pulse");
+      void button.offsetWidth;
+      button.classList.add("button-pulse");
+    }
+
+    function enterDigit(digit) {
+      if (shouldStartNewValue || currentValue === "Ошибка") {
+        currentValue = digit;
+        shouldStartNewValue = false;
+      } else if (currentValue === "0") {
+        currentValue = digit;
+      } else if (currentValue.replace("-", "").length < 14) {
+        currentValue += digit;
+      }
+      render();
+    }
+
+    function enterDecimal() {
+      if (shouldStartNewValue || currentValue === "Ошибка") {
+        currentValue = "0.";
+        shouldStartNewValue = false;
+      } else if (!currentValue.includes(".")) {
+        currentValue += ".";
+      }
+      render();
+    }
+
+    function calculate(left, right, operator) {
+      switch (operator) {
+        case "+": return left + right;
+        case "−": return left - right;
+        case "×": return left * right;
+        case "÷": return right === 0 ? null : left / right;
+        default: return right;
+      }
+    }
+
+    function formatResult(value) {
+      if (!Number.isFinite(value)) return "Ошибка";
+      return String(Number(value.toPrecision(12)));
+    }
+
+    function chooseOperator(operator) {
+      const inputValue = Number(currentValue);
+      if (!Number.isFinite(inputValue)) return;
+
+      if (pendingOperator && !shouldStartNewValue) {
+        const result = calculate(storedValue, inputValue, pendingOperator);
+        if (result === null) {
+          currentValue = "Ошибка";
+          storedValue = null;
+          pendingOperator = null;
+          shouldStartNewValue = true;
+          render();
+          return;
+        }
+        currentValue = formatResult(result);
+      }
+
+      storedValue = Number(currentValue);
+      pendingOperator = operator;
+      shouldStartNewValue = true;
+      render();
+    }
+
+    function showResult() {
+      if (pendingOperator === null || storedValue === null) return;
+      const result = calculate(storedValue, Number(currentValue), pendingOperator);
+      currentValue = result === null ? "Ошибка" : formatResult(result);
+      storedValue = null;
+      pendingOperator = null;
+      shouldStartNewValue = true;
+      render();
+    }
+
+    function clear() {
+      currentValue = "0";
+      storedValue = null;
+      pendingOperator = null;
+      shouldStartNewValue = false;
+      render();
+    }
+
+    function handleAction(action) {
+      if (action === "clear") clear();
+      if (action === "delete") {
+        if (shouldStartNewValue || currentValue === "Ошибка") {
+          currentValue = "0";
+          shouldStartNewValue = false;
+        } else {
+          currentValue = currentValue.length > 1 ? currentValue.slice(0, -1) : "0";
+          if (currentValue === "-") currentValue = "0";
+        }
+        render();
+      }
+      if (action === "sign" && currentValue !== "0" && currentValue !== "Ошибка") {
+        currentValue = currentValue.startsWith("-")
+          ? currentValue.slice(1)
+          : `-${currentValue}`;
+        render();
+      }
+      if (action === "decimal") enterDecimal();
+      if (action === "equals") showResult();
+    }
+
+    document.querySelector(".keys").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      pulseButton(button);
+      if (button.dataset.digit !== undefined) enterDigit(button.dataset.digit);
+      if (button.dataset.operator) chooseOperator(button.dataset.operator);
+      if (button.dataset.action) handleAction(button.dataset.action);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (/^[0-9]$/.test(event.key)) enterDigit(event.key);
+      else if (event.key === "." || event.key === ",") enterDecimal();
+      else if (event.key === "+") chooseOperator("+");
+      else if (event.key === "-") chooseOperator("−");
+      else if (event.key === "*") chooseOperator("×");
+      else if (event.key === "/") {
+        event.preventDefault();
+        chooseOperator("÷");
+      } else if (event.key === "Enter" || event.key === "=") showResult();
+      else if (event.key === "Backspace") handleAction("delete");
+      else if (event.key === "Escape") clear();
+    });
+
+    render();
+  </script>
+</body>
+</html>
